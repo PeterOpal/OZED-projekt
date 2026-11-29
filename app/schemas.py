@@ -1,7 +1,5 @@
 from datetime import datetime
-
 from pydantic import BaseModel, ConfigDict
-
 from app.models.document import DocumentStatus
 from app.models.question_set import Difficulty
 from app.models.summary import SummaryKind

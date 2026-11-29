@@ -1,3 +1,5 @@
+import logging
+import time
 import uuid
 from pathlib import Path
 
@@ -8,13 +10,15 @@ from app.config import settings
 from app.db import SessionLocal, get_db
 from app.models.document import Document, DocumentStatus
 from app.schemas import DocumentOut
-from app.services import extraction
+from app.services import extraction, summarizer
 
 router = APIRouter(prefix="/documents", tags=["documents"])
 
+logger = logging.getLogger(__name__)
+
 
 def _process_document(document_id: int) -> None:
-    """Extract text for one stored document. Runs after the response is sent."""
+    """Extract text, then summarise. Runs after the response is sent."""
     db = SessionLocal()
     try:
         document = db.get(Document, document_id)
@@ -24,14 +28,26 @@ def _process_document(document_id: int) -> None:
         document.status = DocumentStatus.extracting
         db.commit()
 
+        started = time.perf_counter()
+        logger.info("extracting document %s (%s)", document.id, document.filename)
         try:
             document.content = extraction.extract_text(Path(document.storage_path))
             document.status = DocumentStatus.extracted
+            db.commit()
+            logger.info(
+                "document %s extracted in %.1fs: %d chars",
+                document.id,
+                time.perf_counter() - started,
+                len(document.content or ""),
+            )
         except Exception as exc:
+            logger.exception("extraction failed for document %s", document.id)
             document.status = DocumentStatus.failed
             document.error = str(exc)
+            db.commit()
+            return
 
-        db.commit()
+        summarizer.summarise(db, document)
     finally:
         db.close()
 

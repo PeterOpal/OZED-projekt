@@ -12,9 +12,18 @@ class Settings(BaseSettings):
     the database path arrives with persistence, the Ollama URL and model
     with the LLM service.
     """
-
     model_config = SettingsConfigDict(env_file=BASE_DIR / ".env", extra="ignore")
     storage_dir: Path = BASE_DIR / "storage"
+
+    llm_num_ctx: int = 12000
+    ollama_url: str = "http://localhost:11434"
+    llm_model: str = "gpt-oss:20b"
+    llm_timeout: float = 600.0
+    log_level: str = "INFO"
+
+    @property
+    def logs_dir(self) -> Path:
+        return self.storage_dir / "logs"
 
     @property
     def uploads_dir(self) -> Path:
