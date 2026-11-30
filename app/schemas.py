@@ -33,6 +33,7 @@ class QuestionOut(BaseModel):
     id: int
     document_id: int
     question: str
-    answer: str
+    options: list[str]
+    correct_answer: str
     difficulty: Difficulty
     created_at: datetime

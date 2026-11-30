@@ -19,6 +19,7 @@ class Settings(BaseSettings):
     ollama_url: str = "http://localhost:11434"
     llm_model: str = "gpt-oss:20b"
     llm_timeout: float = 600.0
+    questions_count: int = 15
     log_level: str = "INFO"
 
     @property

@@ -5,7 +5,7 @@ from fastapi import FastAPI
 from app.config import settings
 from app.db import init_db
 from app.logging import setup_logging
-from app.routers import documents, health, summaries
+from app.routers import documents, health, questions, summaries
 
 
 @asynccontextmanager
@@ -21,3 +21,4 @@ app = FastAPI(title="OZED", version="0.1.0", lifespan=lifespan)
 app.include_router(health.router)
 app.include_router(documents.router)
 app.include_router(summaries.router)
+app.include_router(questions.router)

@@ -10,7 +10,7 @@ from app.config import settings
 from app.db import SessionLocal, get_db
 from app.models.document import Document, DocumentStatus
 from app.schemas import DocumentOut
-from app.services import extraction, summarizer
+from app.services import extraction, question_gen, summarizer
 
 router = APIRouter(prefix="/documents", tags=["documents"])
 
@@ -48,6 +48,7 @@ def _process_document(document_id: int) -> None:
             return
 
         summarizer.summarise(db, document)
+        question_gen.generate_questions(db, document, settings.questions_count)
     finally:
         db.close()
 
