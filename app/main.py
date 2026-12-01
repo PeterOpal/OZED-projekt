@@ -7,14 +7,12 @@ from app.db import init_db
 from app.logging import setup_logging
 from app.routers import documents, health, questions, summaries
 
-
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     setup_logging()
     settings.uploads_dir.mkdir(parents=True, exist_ok=True)
     init_db()
     yield
-
 
 app = FastAPI(title="OZED", version="0.1.0", lifespan=lifespan)
 

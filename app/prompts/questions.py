@@ -26,6 +26,7 @@ For every question give:
 
 Vary which letter is correct across the set, and do not cover the same point twice.
 Do not ask about anything that is not in the document. If there is not enough material for {{COUNT}}, write fewer questions instead of inventing.
+Write the questions and options in Slovak, but keep English technical terms, names and abbreviations as they are — do not translate them.
 
 Document:
 {{CONTENT}}"""
