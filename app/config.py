@@ -15,7 +15,7 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=BASE_DIR / ".env", extra="ignore")
     storage_dir: Path = BASE_DIR / "storage"
 
-    llm_num_ctx: int = 12000
+    llm_num_ctx: int = 32768
     ollama_url: str = "http://localhost:11434"
     llm_model: str = "gpt-oss:20b"
     llm_timeout: float = 600.0
