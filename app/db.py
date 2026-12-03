@@ -37,6 +37,7 @@ def init_db() -> None:
     settings.db_dir.mkdir(parents=True, exist_ok=True)
     import app.models.document # noqa: F401
     import app.models.question_set # noqa: F401
+    import app.models.space # noqa: F401
     import app.models.summary # noqa: F401
 
     Base.metadata.create_all(bind=engine)

@@ -20,6 +20,8 @@ class Settings(BaseSettings):
     llm_model: str = "gpt-oss:20b"
     llm_timeout: float = 600.0
     questions_count: int = 15
+    max_upload_size_mb: int = 20
+    min_text_tokens: int = 40
     log_level: str = "INFO"
 
     @property

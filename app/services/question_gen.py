@@ -45,6 +45,7 @@ def generate_questions(db: Session, document: Document, count: int) -> list[Ques
         db.commit()
         return []
 
+    db.query(Question).filter(Question.document_id == document.id).delete()
     rows = [
         Question(
             document_id=document.id,
