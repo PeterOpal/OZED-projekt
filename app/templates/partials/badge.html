@@ -1,0 +1,5 @@
+<span class="badge {{ doc.status.value }}{% if busy %} busy{% endif %}"
+      {% if busy %}hx-get="/ui/documents/{{ doc.id }}/status" hx-trigger="every 3s" hx-swap="outerHTML"{% endif %}>
+  {% if busy %}<span class="spinner"></span>{% endif %}
+  {% if pending %}Spúšťa sa…{% else %}{{ STATUS_LABELS[doc.status] }}{% endif %}
+</span>

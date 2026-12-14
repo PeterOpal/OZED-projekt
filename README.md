@@ -9,7 +9,18 @@ ollama pull gpt-oss:20b
 uvicorn app.main:app
 ```
 
+Webové rozhranie: http://localhost:8000 (presmeruje na `/ui`)
+
 Dokumentácia API: http://localhost:8000/docs
+
+## Webové rozhranie
+
+Rozhranie je napísané v Pythone: stránky generuje FastAPI pomocou šablón Jinja2 (`app/templates/`) a o dynamické časti sa stará knižnica HTMX (`app/static/htmx.min.js`). Netreba Node.js ani samostatný server.
+
+- `/ui` – zoznam priestorov, vytvorenie a zmazanie priestoru.
+- `/ui/spaces/{space_id}` – nahrávanie dokumentov a zoznam dokumentov v priestore. Pri každom dokumente je jeho stav, zhrnutie a kľúčové pojmy. Stav sa počas spracovania obnovuje sám. Zhrnutie aj otázky sa dajú znova vygenerovať.
+
+HTML zhrnutie od modelu sa pred zobrazením vyčistí knižnicou `nh3`, takže sa zobrazia iba bezpečné značky.
 
 ## Nastavenia
 

@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}{{ space.name }} · OZED{% endblock %}
+{% block content %}
+<a href="/ui" class="muted small">← Späť na spaces</a>
+<h1>{{ space.name }}</h1>
+
+<form class="upload card" method="post" action="/ui/spaces/{{ space.id }}/upload" enctype="multipart/form-data">
+  <label class="dropzone">
+    <input type="file" name="files" multiple accept=".pdf,.docx,.txt,.pptx"
+           onchange="this.form.querySelector('.picked').textContent = [...this.files].map(f => f.name).join(', ')">
+    <strong>Vyberte súbory</strong>
+    <span class="muted small">PDF, DOCX, TXT, PPTX. Spracovanie prebieha na pozadí.</span>
+    <span class="picked small"></span>
+  </label>
+  <button type="submit">Nahrať</button>
+</form>
+
+<h2>Dokumenty <span class="muted small">({{ cards|length }})</span></h2>
+{% if not cards %}
+  <p class="muted">V tomto space zatiaľ nie sú žiadne dokumenty.</p>
+{% endif %}
+{% for card in cards %}
+  {% with doc=card.doc, busy=card.busy, summary_html=card.summary_html, concepts=card.concepts, question_count=card.question_count %}
+    {% include "partials/document.html" %}
+  {% endwith %}
+{% endfor %}
+{% endblock %}

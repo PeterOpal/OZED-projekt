@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Spaces</h1>
+<p class="muted">Space je napríklad jeden predmet. Môžete doň nahrať viacero dokumentov.</p>
+
+<form class="row" method="post" action="/ui/spaces">
+  <input name="name" placeholder="Názov space, napr. Matematika" maxlength="120" required>
+  <button type="submit">Vytvoriť</button>
+</form>
+
+{% if not spaces %}
+  <p class="muted">Zatiaľ nemáte žiadny space.</p>
+{% endif %}
+
+<ul class="space-list">
+  {% for space in spaces %}
+  <li class="card space-item">
+    <a href="/ui/spaces/{{ space.id }}" class="space-name">{{ space.name }}</a>
+    <span class="muted small">{{ counts.get(space.id, 0) }} dok. · {{ space.created_at.strftime('%d.%m.%Y') }}</span>
+    <form method="post" action="/ui/spaces/{{ space.id }}/delete"
+          onsubmit="return confirm('Zmazať tento space?')">
+      <button class="ghost danger">Zmazať</button>
+    </form>
+  </li>
+  {% endfor %}
+</ul>
+{% endblock %}

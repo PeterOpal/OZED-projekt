@@ -1,0 +1,60 @@
+{# One document. While busy, the badge polls its status; when processing
+   finishes the server fires "doc-done-<id>" and the whole card reloads. #}
+<article class="card doc" id="doc-{{ doc.id }}"
+         hx-get="/ui/documents/{{ doc.id }}/card" hx-trigger="doc-done-{{ doc.id }} from:body" hx-swap="outerHTML">
+  <header class="doc-head">
+    <div class="doc-title">
+      <strong>{{ doc.filename }}</strong>
+      <span class="muted small">
+        {% if doc.size_bytes > 1048576 %}{{ '%.1f'|format(doc.size_bytes / 1048576) }} MB{% else %}{{ (doc.size_bytes / 1024)|round(0, 'ceil')|int }} kB{% endif %}
+        · {{ doc.created_at.strftime('%d.%m.%Y %H:%M') }}
+        · {{ question_count }} otázok
+      </span>
+    </div>
+    {% include "partials/badge.html" %}
+  </header>
+
+  {% if doc.error %}<p class="error small pad">Chyba: {{ doc.error }}</p>{% endif %}
+  {% if action_error %}<p class="error small pad">{{ action_error }}</p>{% endif %}
+
+  <details class="section">
+    <summary>Zhrnutie</summary>
+    {% if summary_html %}
+      <div class="summary">{{ summary_html|safe }}</div>
+    {% else %}
+      <p class="muted">{{ 'Zhrnutie sa ešte generuje…' if busy else 'Zhrnutie nie je k dispozícii.' }}</p>
+    {% endif %}
+  </details>
+
+  <details class="section">
+    <summary>Pojmy <span class="muted small">({{ concepts|length }})</span></summary>
+    {% if concepts %}
+      <dl class="concepts">
+        {% for item in concepts %}
+          <dt>{{ item.label }}</dt>
+          <dd>{{ item.explanation }}</dd>
+        {% endfor %}
+      </dl>
+    {% else %}
+      <p class="muted">{{ 'Pojmy sa ešte generujú…' if busy else 'Pojmy nie sú k dispozícii.' }}</p>
+    {% endif %}
+  </details>
+
+  <div class="actions" hx-target="#doc-{{ doc.id }}" hx-swap="outerHTML">
+    {% set no_text = doc.status.value in ['uploaded', 'extracting', 'unprocessable'] %}
+    <button class="ghost" hx-post="/ui/documents/{{ doc.id }}/summaries" {% if busy or no_text %}disabled{% endif %}>
+      Znova vygenerovať zhrnutie
+    </button>
+    <form class="inline" hx-post="/ui/documents/{{ doc.id }}/questions">
+      <input type="number" name="count" value="15" min="1" max="100" class="narrow">
+      <button class="ghost" {% if busy or no_text %}disabled{% endif %}>Znova vygenerovať otázky</button>
+    </form>
+    <button class="ghost" hx-post="/ui/documents/{{ doc.id }}/reprocess" {% if busy %}disabled{% endif %}>
+      Spracovať znova
+    </button>
+    <button class="ghost danger" hx-post="/ui/documents/{{ doc.id }}/delete"
+            hx-confirm="Zmazať dokument aj so zhrnutiami a otázkami?">
+      Zmazať
+    </button>
+  </div>
+</article>
